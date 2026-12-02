@@ -16,6 +16,7 @@ export type PieceId =
   | 'wall_door'
   | 'wall_window'
   | 'wall_canted'
+  | 'wall_45'
   // Structural Ribs, Trim & Overhangs (4)
   | 'corner_rib'
   | 'beam_trim'
@@ -159,6 +160,17 @@ export const PIECE_CATALOG: PieceSpec[] = [
     snapKind: 'wall',
     defaultYOffset: 0,
     hotkey: '9',
+  },
+  {
+    id: 'wall_45',
+    name: '45° Roof Wall (Gable)',
+    shortName: '45° Wall',
+    category: 'walls',
+    dimensionsLabel: '2.0 × 2.0m',
+    isTrim: false,
+    snapKind: 'wall',
+    defaultYOffset: 0,
+    hotkey: '0',
   },
   // Structural Ribs, Trim & Overhangs
   {

@@ -23,7 +23,7 @@ import { PieceIcon } from './components/PieceIcon';
 type CategoryFilter = 'all' | PieceCategory;
 
 const CATEGORY_TABS: { id: CategoryFilter; label: string }[] = [
-  { id: 'all', label: 'All (16)' },
+  { id: 'all', label: `All (${PIECE_CATALOG.length})` },
   { id: 'floors', label: 'Floors & Roofs' },
   { id: 'walls', label: 'Walls' },
   { id: 'trim', label: 'Ribs & Trim' },
@@ -143,7 +143,7 @@ export default function App() {
         setElevationLock((prev) =>
           prev === 'auto' ? 0 : prev === 2 ? 'auto' : ((prev + 1) as ElevationLock)
         );
-      } else if (key >= '1' && key <= '9') {
+      } else if (key >= '0' && key <= '9') {
         const match = PIECE_CATALOG.find((p) => p.hotkey === key);
         if (match) setSelectedPiece(match.id);
       }

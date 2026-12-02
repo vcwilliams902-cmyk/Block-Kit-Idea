@@ -77,6 +77,14 @@ export const PieceIcon: React.FC<PieceIconProps> = ({ id, className = 'w-6 h-6' 
           <line x1="8" y1="15" x2="20" y2="15" stroke={stroke} strokeWidth="1.2" opacity="0.6" />
         </svg>
       );
+    case 'wall_45':
+      return (
+        <svg viewBox="0 0 28 28" fill="none" className={className}>
+          <path d="M5 22L22 5V22H5Z" stroke={stroke} strokeWidth="1.6" strokeLinejoin="round" />
+          <line x1="12" y1="18" x2="19" y2="18" stroke={stroke} strokeWidth="1.2" opacity="0.6" />
+          <line x1="15" y1="14.5" x2="19" y2="14.5" stroke={stroke} strokeWidth="1.2" opacity="0.6" />
+        </svg>
+      );
     case 'corner_rib':
       return (
         <svg viewBox="0 0 28 28" fill="none" className={className}>

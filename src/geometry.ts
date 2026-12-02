@@ -171,22 +171,30 @@ export function buildPieceGroup(
       break;
     }
 
-    // 3. Angled Roof / Canopy 2x2m (sloped from front z=+1.06 y=0.06 up to back z=-1.0 y=1.12)
+    // 3. Angled Roof / Canopy 2x2m (true 45 deg pitch: y=0 at z=+1 rising to y=2.0 at z=-1)
     case 'roof_angled': {
-      const slopeAngle = Math.atan2(1.06, 2.0); // ~27.9 degrees
-      const slopeLen = Math.hypot(2.08, 1.08);
+      const slopeAngle = Math.PI / 4; // Exact 45 degrees (2.0m rise over 2.0m run)
+      const baseDiag = Math.SQRT2 * 2.0; // 2.8284m
+      const eaveOverhang = 0.22;
+      const slopeLen = baseDiag + eaveOverhang;
 
+      // Center of the bottom surface along y = 1.0 - z, shifted slightly forward for eave overhang
       const roofGroup = new THREE.Group();
-      roofGroup.position.set(0, 0.58, 0.03);
+      const shiftFwd = eaveOverhang * 0.5;
+      roofGroup.position.set(
+        0,
+        1.0 - shiftFwd * Math.SQRT1_2 + 0.08 * Math.SQRT1_2,
+        shiftFwd * Math.SQRT1_2 + 0.08 * Math.SQRT1_2
+      );
       roofGroup.rotation.x = slopeAngle;
 
-      // Primary roof deck panel
+      // Primary 45-degree roof deck panel
       roofGroup.add(
         makeBox(
           2.02,
           0.14,
           slopeLen,
-          M(isCoastal ? mats.panelAlt : mats.panelAlt),
+          M(mats.panelAlt),
           0,
           0.02,
           0,
@@ -194,17 +202,17 @@ export function buildPieceGroup(
           [2, 1, 2]
         )
       );
-      // Standing-seam structural ribs running down the slope
+      // Standing-seam structural ribs running down the 45-degree slope
       for (const rx of [-0.94, -0.32, 0.32, 0.94]) {
         roofGroup.add(
-          makeBox(0.08, 0.07, slopeLen + 0.02, M(mats.trim), rx, 0.11, 0, {
+          makeBox(0.08, 0.075, slopeLen + 0.02, M(mats.trim), rx, 0.11, 0, {
             bottomStrength: 0.12,
             topStrength: 0.04,
           })
         );
       }
       // Underside purlins
-      for (const rz of [-0.65, 0.0, 0.65]) {
+      for (const rz of [-0.95, 0.0, 0.95]) {
         roofGroup.add(
           makeBox(
             1.94,
@@ -220,18 +228,18 @@ export function buildPieceGroup(
       }
       // Crisp front eave fascia lip
       roofGroup.add(
-        makeBox(2.04, 0.2, 0.1, M(mats.trim), 0, -0.02, slopeLen / 2 + 0.02, {
+        makeBox(2.04, 0.22, 0.1, M(mats.trim), 0, -0.02, slopeLen / 2 + 0.02, {
           bottomStrength: 0.16,
           topStrength: 0.04,
         })
       );
       group.add(roofGroup);
 
-      // Rear gable support beam at z = -0.94
+      // Clean ridge cap beam at peak (z = -0.98, y = 2.02) so opposing 45 deg roofs join seamlessly
       group.add(
-        makeBox(1.96, 0.16, 0.16, M(mats.trim), 0, 1.02, -0.94, {
-          bottomStrength: 0.18,
-          topStrength: 0.05,
+        makeBox(2.04, 0.16, 0.22, M(mats.trim), 0, 2.02, -0.98, {
+          bottomStrength: 0.14,
+          topStrength: 0.04,
         })
       );
       break;
@@ -679,6 +687,82 @@ export function buildPieceGroup(
       );
       // Top cornice cap
       group.add(makeBox(2.0, 0.14, 0.24, M(mats.trim), 0, H - 0.07, -0.02));
+      break;
+    }
+
+    // 9b. 45-Degree Roof Wall / Gable Infill (2.0m wide x 2.0m high right triangle, symmetric along Z)
+    case 'wall_45': {
+      const gableH = 2.0;
+      const shape = new THREE.Shape();
+      // Right triangle: low at x = -1 (y = 0), rising at exact 45 deg to high at x = +1 (y = 2.0)
+      shape.moveTo(-1.0, 0.0);
+      shape.lineTo(1.0, 0.0);
+      shape.lineTo(1.0, gableH);
+      shape.closePath();
+
+      const ext = new THREE.ExtrudeGeometry(shape, {
+        depth: 0.22,
+        bevelEnabled: false,
+        curveSegments: 1,
+      });
+      ext.translate(0, 0, -0.11);
+      applyVertexAO(ext, {
+        minY: 0,
+        maxY: gableH,
+        bottomStrength: 0.22,
+        topStrength: 0.1,
+        halfWidthX: 1.0,
+        edgeStrength: 0.08,
+      });
+      const mainTri = new THREE.Mesh(ext, M(mats.panel));
+      mainTri.castShadow = true;
+      mainTri.receiveShadow = true;
+      group.add(mainTri);
+
+      // Baseboard plinth along y = 0 (symmetric on both faces)
+      group.add(
+        makeBox(1.94, 0.18, 0.25, M(isCoastal ? mats.panelAlt : mats.trimDark), 0.03, 0.09, 0, {
+          bottomStrength: 0.24,
+          topStrength: 0.06,
+        })
+      );
+
+      // Vertical ridge edge trim post at x = +0.96 so paired gable halves show a clean center mullion
+      group.add(
+        makeBox(0.09, gableH, 0.25, M(mats.trim), 0.96, gableH / 2, 0, {
+          bottomStrength: 0.18,
+          topStrength: 0.06,
+        })
+      );
+
+      // 45-degree sloped rake trim bar running flush along the diagonal roof edge
+      const rakeLen = Math.SQRT2 * 2.0;
+      const rake = makeBox(rakeLen, 0.11, 0.26, M(mats.trim), 0, 1.0, 0, {
+        bottomStrength: 0.12,
+        topStrength: 0.04,
+      });
+      rake.rotation.z = Math.PI / 4;
+      group.add(rake);
+
+      // Pack-specific symmetric gable inlay detail (visible from either side!)
+      if (!isCoastal) {
+        // Frontier Sci-Fi: horizontal bulkhead vent bars & warm accent stripe
+        group.add(
+          makeBox(0.86, 0.34, 0.25, M(mats.woodOrBulkhead), 0.44, 0.68, 0, {
+            bottomStrength: 0.14,
+            topStrength: 0.06,
+          })
+        );
+        group.add(makeBox(0.56, 0.065, 0.265, M(mats.accent), 0.56, 1.12, 0));
+      } else {
+        // Coastal Contemporary: warm walnut timber slat accent inset inside stucco gable
+        group.add(
+          makeBox(0.84, 0.56, 0.245, M(mats.woodOrBulkhead), 0.46, 0.72, 0, {
+            bottomStrength: 0.14,
+            topStrength: 0.06,
+          })
+        );
+      }
       break;
     }
 

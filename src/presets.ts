@@ -164,11 +164,17 @@ function buildOutpostPreset(): PlacedPieceData[] {
     list.push(makePiece('beam_trim', 1, Y2 - 0.08, gz, E, 'frontier'));
   }
 
-  // Story 2 Angled Canopy Roofs (sloped cleanly forward over the command loft!)
+  // Story 2 Pitched 45-Degree Gable Roof (South slope at z=-2, North slope at z=-4 meeting at ridge z=-3)
   for (const gx of [-4, -2, 0]) {
     list.push(makePiece('roof_angled', gx, Y2, -2, S, 'frontier'));
-    list.push(makePiece('roof_angled', gx, Y2, -4, S, 'frontier'));
+    list.push(makePiece('roof_angled', gx, Y2, -4, N, 'frontier'));
   }
+  // 45-Degree Gable Walls closing both West (x=-5) and East (x=+1) ends of the pitched roof!
+  list.push(makePiece('wall_45', -5, Y2, -2, E, 'frontier'));
+  list.push(makePiece('wall_45', -5, Y2, -4, W, 'frontier'));
+  list.push(makePiece('wall_45', 1, Y2, -2, E, 'frontier'));
+  list.push(makePiece('wall_45', 1, Y2, -4, W, 'frontier'));
+
   // Louvered sun canopy over the Story 2 terrace door
   list.push(makePiece('awning_louver', -2, Y1 + 2.85, -1, S, 'coastal'));
 
@@ -214,17 +220,20 @@ function buildOutpostPreset(): PlacedPieceData[] {
   list.push(makePiece('corner_rib', 5, Y0, 1, S, 'coastal'));
   list.push(makePiece('corner_rib', 7, Y0, 1, S, 'coastal'));
 
-  // Cantina Roof Deck & Fascia Beams (at Y1 = 3.97m)
+  // Cantina Pitched 45-Degree Gable Roof Deck & Fascia Beams (at Y1 = 3.97m)
   for (const gx of [2, 4, 6]) {
     list.push(makePiece('floor_2x2', gx, Y1, -4, S, 'coastal'));
     list.push(makePiece('floor_2x2', gx, Y1, -2, S, 'coastal'));
-    list.push(makePiece('roof_angled', gx, Y1 + 0.02, -2, S, 'coastal'));
-    list.push(makePiece('roof_angled', gx, Y1 + 0.02, -4, S, 'coastal'));
+    list.push(makePiece('roof_angled', gx, Y1, -2, S, 'coastal'));
+    list.push(makePiece('roof_angled', gx, Y1, -4, N, 'coastal'));
 
     list.push(makePiece('beam_trim', gx, Y1 - 0.1, -1, S, 'coastal'));
     list.push(makePiece('beam_trim', gx, Y1 - 0.1, -5, N, 'coastal'));
     list.push(makePiece('beam_trim', gx, Y1 - 0.1, 1, S, 'coastal'));
   }
+  // 45-Degree Gable Walls closing the outer East end (x=+7) of the Cantina roof
+  list.push(makePiece('wall_45', 7, Y1, -2, E, 'coastal'));
+  list.push(makePiece('wall_45', 7, Y1, -4, W, 'coastal'));
   list.push(makePiece('beam_trim', 7, Y1 - 0.1, -4, E, 'coastal'));
   list.push(makePiece('beam_trim', 7, Y1 - 0.1, -2, E, 'coastal'));
   list.push(makePiece('beam_trim', 7, Y1 - 0.1, 0, E, 'coastal'));
@@ -371,23 +380,33 @@ function buildCantinaPreset(): PlacedPieceData[] {
       list.push(makePiece('floor_2x2', gx, Y1, gz, S, 'coastal'));
     }
   }
-  // Upper Pavilion Room (center 3x1 tiles: x in [-2, 2], z = -4)
-  list.push(makePiece('wall_window', -2, Y1, -3, S, 'coastal'));
-  list.push(makePiece('wall_door', 0, Y1, -3, S, 'coastal'));
-  list.push(makePiece('wall_window', 2, Y1, -3, S, 'coastal'));
+  // Upper Pavilion Room (center 3x2 tiles: x in [-2, 2], z in [-4, -2]) with pitched 45 deg roof
+  list.push(makePiece('wall_window', -2, Y1, -1, S, 'coastal'));
+  list.push(makePiece('wall_door', 0, Y1, -1, S, 'coastal'));
+  list.push(makePiece('wall_window', 2, Y1, -1, S, 'coastal'));
   for (const gx of [-2, 0, 2]) {
     list.push(makePiece('wall_flat', gx, Y1, -5, N, 'coastal'));
-    list.push(makePiece('roof_angled', gx, Y2, -4, S, 'coastal'));
-    list.push(makePiece('beam_trim', gx, Y2 - 0.08, -3, S, 'coastal'));
+    list.push(makePiece('roof_angled', gx, Y2, -2, S, 'coastal'));
+    list.push(makePiece('roof_angled', gx, Y2, -4, N, 'coastal'));
+    list.push(makePiece('beam_trim', gx, Y2 - 0.08, -1, S, 'coastal'));
     list.push(makePiece('beam_trim', gx, Y2 - 0.08, -5, N, 'coastal'));
   }
   list.push(makePiece('wall_window', -3, Y1, -4, W, 'coastal'));
+  list.push(makePiece('wall_window', -3, Y1, -2, W, 'coastal'));
   list.push(makePiece('wall_window', 3, Y1, -4, E, 'coastal'));
+  list.push(makePiece('wall_window', 3, Y1, -2, E, 'coastal'));
+  // 45-Degree Gable Walls closing both West (x=-3) and East (x=+3) ends of the pavilion roof
+  list.push(makePiece('wall_45', -3, Y2, -2, E, 'coastal'));
+  list.push(makePiece('wall_45', -3, Y2, -4, W, 'coastal'));
+  list.push(makePiece('wall_45', 3, Y2, -2, E, 'coastal'));
+  list.push(makePiece('wall_45', 3, Y2, -4, W, 'coastal'));
   for (const cx of [-3, -1, 1, 3]) {
-    list.push(makePiece('corner_rib', cx, Y1, -3, S, 'coastal'));
+    list.push(makePiece('corner_rib', cx, Y1, -1, S, 'coastal'));
     list.push(makePiece('corner_rib', cx, Y1, -5, N, 'coastal'));
   }
-  list.push(makePiece('awning_louver', 0, Y1 + 2.85, -3, S, 'coastal'));
+  list.push(makePiece('corner_rib', -3, Y1, -3, W, 'coastal'));
+  list.push(makePiece('corner_rib', 3, Y1, -3, E, 'coastal'));
+  list.push(makePiece('awning_louver', 0, Y1 + 2.85, -1, S, 'coastal'));
 
   // Rooftop Lounge Perimeter Half-Walls (leaving East x=+5 open for exterior stair!)
   for (const gx of [-4, -2, 0, 2, 4]) {

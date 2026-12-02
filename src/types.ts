@@ -1,6 +1,15 @@
-export type EffectivePack = 'frontier' | 'coastal';
-export type PackMode = 'frontier' | 'coastal' | 'mixed';
-export type PresetId = 'outpost' | 'cantina' | 'empty';
+export type EffectivePack =
+  | 'frontier'
+  | 'coastal'
+  | 'office'
+  | 'brick'
+  | 'suburban'
+  | 'industrial'
+  | 'medieval'
+  | 'corridor';
+
+export type PackMode = EffectivePack | 'mixed';
+export type PresetId = 'outpost' | 'cantina' | 'street' | 'corridor' | 'empty';
 
 export type PieceCategory = 'floors' | 'walls' | 'trim' | 'props';
 
@@ -10,7 +19,7 @@ export type PieceId =
   | 'half_floor'
   | 'roof_angled'
   | 'stairs'
-  // Walls & Panels (5)
+  // Walls & Panels (6)
   | 'wall_flat'
   | 'wall_half'
   | 'wall_door'
@@ -26,6 +35,80 @@ export type PieceId =
   | 'prop_crate'
   | 'prop_terminal'
   | 'prop_beacon';
+
+export interface PackMeta {
+  id: PackMode;
+  label: string;
+  shortLabel: string;
+  swatchPrimary: string;
+  swatchAccent: string;
+}
+
+export const PACK_CATALOG: PackMeta[] = [
+  {
+    id: 'frontier',
+    label: 'Frontier Sci-Fi',
+    shortLabel: 'Frontier',
+    swatchPrimary: '#e2dacb',
+    swatchAccent: '#d98a2e',
+  },
+  {
+    id: 'coastal',
+    label: 'Coastal Contemporary',
+    shortLabel: 'Coastal',
+    swatchPrimary: '#f2ece1',
+    swatchAccent: '#c96d49',
+  },
+  {
+    id: 'office',
+    label: 'Modern Office',
+    shortLabel: 'Office',
+    swatchPrimary: '#d8e0e6',
+    swatchAccent: '#48708a',
+  },
+  {
+    id: 'brick',
+    label: 'Brick Building',
+    shortLabel: 'Brick',
+    swatchPrimary: '#9d4f3d',
+    swatchAccent: '#d7cdb9',
+  },
+  {
+    id: 'suburban',
+    label: 'Suburban',
+    shortLabel: 'Suburban',
+    swatchPrimary: '#e9e4d7',
+    swatchAccent: '#5c7a67',
+  },
+  {
+    id: 'industrial',
+    label: 'Industrial',
+    shortLabel: 'Industrial',
+    swatchPrimary: '#7d8890',
+    swatchAccent: '#d49b2a',
+  },
+  {
+    id: 'medieval',
+    label: 'Medieval / European',
+    shortLabel: 'Medieval',
+    swatchPrimary: '#dfd4bc',
+    swatchAccent: '#5a3f2b',
+  },
+  {
+    id: 'corridor',
+    label: 'Space Ship Corridor',
+    shortLabel: 'Ship Deck',
+    swatchPrimary: '#bfc8d1',
+    swatchAccent: '#4fb6c4',
+  },
+  {
+    id: 'mixed',
+    label: 'Mixed',
+    shortLabel: 'Mixed',
+    swatchPrimary: '#c96d49',
+    swatchAccent: '#4fb6c4',
+  },
+];
 
 export interface PieceSpec {
   id: PieceId;
@@ -86,7 +169,7 @@ export const PIECE_CATALOG: PieceSpec[] = [
   {
     id: 'roof_angled',
     name: 'Angled Roof 2×2m',
-    shortName: 'Canopy Roof',
+    shortName: '45° Roof',
     category: 'floors',
     dimensionsLabel: '2.0 × 2.0m',
     isTrim: false,

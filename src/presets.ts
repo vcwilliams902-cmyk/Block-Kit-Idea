@@ -436,7 +436,282 @@ function buildCantinaPreset(): PlacedPieceData[] {
 }
 
 /**
- * Preset 3: Clean Starter Landing Pad (6x6 snapped deck + 4 corner beacons)
+ * Preset 3: Multi-Genre Town Block (Brick Shop + Modern Office + Suburban/Medieval Gable House)
+ * Demonstrates the exact same 17 modular kit pieces across urban, residential, and heritage genres.
+ */
+function buildStreetPreset(): PlacedPieceData[] {
+  const list: PlacedPieceData[] = [];
+
+  // Shared sidewalk & courtyard plaza along front (z in [0, 4])
+  for (const gx of [-8, -6, -4, -2, 0, 2, 4, 6, 8]) {
+    list.push(makePiece('floor_2x2', gx, Y0, 2, S, 'brick'));
+    list.push(makePiece('half_floor', gx, Y0, 3.5, S, 'brick'));
+  }
+
+  // =========================================================================
+  // 1. WEST BUILDING: 2-STORY BRICK / MEDIEVAL GABLE SHOP (x in [-8, -4], z in [-4, 0])
+  // =========================================================================
+  for (const gx of [-8, -6, -4]) {
+    for (const gz of [-4, -2, 0]) {
+      list.push(makePiece('floor_2x2', gx, Y0, gz, S, 'brick'));
+      list.push(makePiece('floor_2x2', gx, Y1, gz, S, 'medieval'));
+    }
+  }
+  // Ground Brick Shopfront (z = +1)
+  list.push(makePiece('wall_window', -8, Y0, 1, S, 'brick'));
+  list.push(makePiece('wall_door', -6, Y0, 1, S, 'brick'));
+  list.push(makePiece('wall_window', -4, Y0, 1, S, 'brick'));
+  for (const gx of [-8, -6, -4]) {
+    list.push(makePiece('wall_flat', gx, Y0, -5, N, 'brick'));
+    list.push(makePiece('awning_louver', gx, Y0 + 2.85, 1, S, 'brick'));
+    list.push(makePiece('beam_trim', gx, Y1 - 0.1, 1, S, 'brick'));
+    list.push(makePiece('beam_trim', gx, Y1 - 0.1, -5, N, 'brick'));
+  }
+  for (const gz of [-4, -2, 0]) {
+    list.push(makePiece(gz === -2 ? 'wall_window' : 'wall_flat', -9, Y0, gz, W, 'brick'));
+    list.push(makePiece('wall_flat', -3, Y0, gz, E, 'brick'));
+    list.push(makePiece('beam_trim', -9, Y1 - 0.1, gz, W, 'brick'));
+  }
+  for (const cx of [-9, -7, -5, -3]) {
+    list.push(makePiece('corner_rib', cx, Y0, 1, S, 'brick'));
+    list.push(makePiece('corner_rib', cx, Y0, -5, N, 'brick'));
+  }
+  list.push(makePiece('corner_rib', -9, Y0, -3, W, 'brick'));
+  list.push(makePiece('corner_rib', -9, Y0, -1, W, 'brick'));
+
+  // Story 2 Half-Timbered Medieval Upper Floor (z in [-4, -2]) with front balcony at z=0
+  list.push(makePiece('wall_window', -8, Y1, -1, S, 'medieval'));
+  list.push(makePiece('wall_door', -6, Y1, -1, S, 'medieval'));
+  list.push(makePiece('wall_window', -4, Y1, -1, S, 'medieval'));
+  for (const gx of [-8, -6, -4]) {
+    list.push(makePiece('wall_flat', gx, Y1, -5, N, 'medieval'));
+    list.push(makePiece('wall_half', gx, Y1, 1, S, 'medieval'));
+    list.push(makePiece('beam_trim', gx, Y2 - 0.08, -1, S, 'medieval'));
+    list.push(makePiece('beam_trim', gx, Y2 - 0.08, -5, N, 'medieval'));
+    list.push(makePiece('roof_angled', gx, Y2, -2, S, 'medieval'));
+    list.push(makePiece('roof_angled', gx, Y2, -4, N, 'medieval'));
+  }
+  list.push(makePiece('wall_window', -9, Y1, -4, W, 'medieval'));
+  list.push(makePiece('wall_window', -9, Y1, -2, W, 'medieval'));
+  list.push(makePiece('wall_flat', -3, Y1, -4, E, 'medieval'));
+  list.push(makePiece('wall_flat', -3, Y1, -2, E, 'medieval'));
+  // 45 deg gables closing the Medieval/Brick roof cleanly
+  list.push(makePiece('wall_45', -9, Y2, -2, E, 'medieval'));
+  list.push(makePiece('wall_45', -9, Y2, -4, W, 'medieval'));
+  list.push(makePiece('wall_45', -3, Y2, -2, E, 'medieval'));
+  list.push(makePiece('wall_45', -3, Y2, -4, W, 'medieval'));
+  for (const cx of [-9, -7, -5, -3]) {
+    list.push(makePiece('corner_rib', cx, Y1, -1, S, 'medieval'));
+    list.push(makePiece('corner_rib', cx, Y1, -5, N, 'medieval'));
+  }
+  list.push(makePiece('strut_buttress', -9, Y0, -5, W, 'medieval'));
+  list.push(makePiece('strut_buttress', -9, Y0, 1, W, 'medieval'));
+
+  // =========================================================================
+  // 2. CENTER BUILDING: 2-STORY MODERN OFFICE PAVILION (x in [-2, 2], z in [-4, 0])
+  // =========================================================================
+  for (const gx of [-2, 0, 2]) {
+    for (const gz of [-4, -2, 0]) {
+      list.push(makePiece('floor_2x2', gx, Y0, gz, S, 'office'));
+      list.push(makePiece('floor_2x2', gx, Y1, gz, S, 'office'));
+      list.push(makePiece('floor_2x2', gx, Y2, gz, S, 'office'));
+    }
+    // Curtain-wall window facade on both levels
+    list.push(makePiece(gx === 0 ? 'wall_door' : 'wall_window', gx, Y0, 1, S, 'office'));
+    list.push(makePiece('wall_window', gx, Y1, 1, S, 'office'));
+    list.push(makePiece('wall_window', gx, Y0, -5, N, 'office'));
+    list.push(makePiece('wall_window', gx, Y1, -5, N, 'office'));
+    // Crisp office parapet rooftop
+    list.push(makePiece('wall_half', gx, Y2, 1, S, 'office'));
+    list.push(makePiece('wall_half', gx, Y2, -5, N, 'office'));
+    list.push(makePiece('beam_trim', gx, Y1 - 0.1, 1, S, 'office'));
+    list.push(makePiece('beam_trim', gx, Y2 - 0.08, 1, S, 'office'));
+    list.push(makePiece('beam_trim', gx, Y1 - 0.1, -5, N, 'office'));
+    list.push(makePiece('beam_trim', gx, Y2 - 0.08, -5, N, 'office'));
+  }
+  list.push(makePiece('awning_louver', 0, Y0 + 2.85, 1, S, 'office'));
+  for (const gz of [-4, -2, 0]) {
+    list.push(makePiece('wall_window', 3, Y0, gz, E, 'office'));
+    list.push(makePiece('wall_window', 3, Y1, gz, E, 'office'));
+    list.push(makePiece('wall_half', 3, Y2, gz, E, 'office'));
+    list.push(makePiece('beam_trim', 3, Y1 - 0.1, gz, E, 'office'));
+    list.push(makePiece('beam_trim', 3, Y2 - 0.08, gz, E, 'office'));
+  }
+  for (const cx of [-1, 1, 3]) {
+    list.push(makePiece('corner_rib', cx, Y0, 1, S, 'office'));
+    list.push(makePiece('corner_rib', cx, Y1, 1, S, 'office'));
+    list.push(makePiece('corner_rib', cx, Y0, -5, N, 'office'));
+    list.push(makePiece('corner_rib', cx, Y1, -5, N, 'office'));
+  }
+  list.push(makePiece('corner_rib', 3, Y0, -3, E, 'office'));
+  list.push(makePiece('corner_rib', 3, Y0, -1, E, 'office'));
+  list.push(makePiece('corner_rib', 3, Y1, -3, E, 'office'));
+  list.push(makePiece('corner_rib', 3, Y1, -1, E, 'office'));
+
+  // =========================================================================
+  // 3. EAST BUILDING: SUBURBAN GABLE COTTAGE WITH PORCH (x in [4, 8], z in [-4, 0])
+  // =========================================================================
+  for (const gx of [4, 6, 8]) {
+    for (const gz of [-4, -2, 0]) {
+      list.push(makePiece('floor_2x2', gx, Y0, gz, S, 'suburban'));
+    }
+    list.push(makePiece('floor_2x2', gx, Y1, -4, S, 'suburban'));
+    list.push(makePiece('floor_2x2', gx, Y1, -2, S, 'suburban'));
+    list.push(makePiece('roof_angled', gx, Y1, -2, S, 'suburban'));
+    list.push(makePiece('roof_angled', gx, Y1, -4, N, 'suburban'));
+    list.push(makePiece('beam_trim', gx, Y1 - 0.1, -1, S, 'suburban'));
+    list.push(makePiece('beam_trim', gx, Y1 - 0.1, -5, N, 'suburban'));
+    list.push(makePiece('beam_trim', gx, Y1 - 0.1, 1, S, 'suburban'));
+  }
+  // Suburban front wall & covered porch
+  list.push(makePiece('wall_window', 4, Y0, -1, S, 'suburban'));
+  list.push(makePiece('wall_door', 6, Y0, -1, S, 'suburban'));
+  list.push(makePiece('wall_window', 8, Y0, -1, S, 'suburban'));
+  for (const gx of [4, 6, 8]) {
+    list.push(makePiece('wall_flat', gx, Y0, -5, N, 'suburban'));
+  }
+  list.push(makePiece('wall_window', 9, Y0, -4, E, 'suburban'));
+  list.push(makePiece('wall_window', 9, Y0, -2, E, 'suburban'));
+  // 45 deg Suburban gable end closing East side (x = +9)
+  list.push(makePiece('wall_45', 9, Y1, -2, E, 'suburban'));
+  list.push(makePiece('wall_45', 9, Y1, -4, W, 'suburban'));
+  // Porch balustrade & posts
+  list.push(makePiece('wall_half', 4, Y0, 1, S, 'suburban'));
+  list.push(makePiece('wall_half', 8, Y0, 1, S, 'suburban'));
+  list.push(makePiece('wall_half', 9, Y0, 0, E, 'suburban'));
+  for (const cx of [5, 7, 9]) {
+    list.push(makePiece('corner_rib', cx, Y0, -1, S, 'suburban'));
+    list.push(makePiece('corner_rib', cx, Y0, -5, N, 'suburban'));
+    list.push(makePiece('corner_rib', cx, Y0, 1, S, 'suburban'));
+  }
+  list.push(makePiece('corner_rib', 9, Y0, -3, E, 'suburban'));
+  list.push(makePiece('awning_louver', 6, Y0 + 2.85, -1, S, 'suburban'));
+
+  // Street props
+  list.push(makePiece('prop_terminal', -2.2, Y0, 2.2, 1, 'office'));
+  list.push(makePiece('prop_beacon', -8.4, Y0, 2.8, 0, 'brick'));
+  list.push(makePiece('prop_beacon', 8.4, Y0, 2.8, 0, 'suburban'));
+  list.push(makePiece('prop_crate', -8.2, Y0, 1.8, 2, 'industrial'));
+  list.push(makePiece('prop_crate', 4.6, Y0, 0.2, 0, 'suburban'));
+
+  return list;
+}
+
+/**
+ * Preset 4: Space Ship Corridor & Airlock Hub (Starship Deck Cutaway)
+ * Playable-looking modular interior corridor with ribbed bulkheads, chamfered airlock doors,
+ * observation viewport alcove, raised command catwalk via stairs, nav terminals, and cargo bay.
+ */
+function buildCorridorPreset(): PlacedPieceData[] {
+  const list: PlacedPieceData[] = [];
+
+  // Main long ship corridor spine (x in [-8, 8], z in [-2, 0] -> 4m wide, 18m long!)
+  for (const gx of [-8, -6, -4, -2, 0, 2, 4, 6, 8]) {
+    list.push(makePiece('floor_2x2', gx, Y0, -2, S, 'corridor'));
+    list.push(makePiece('floor_2x2', gx, Y0, 0, S, 'corridor'));
+  }
+  // Central Airlock Crossing / Atrium expansion (x in [-2, 2], z in [-6, 4])
+  for (const gx of [-2, 0, 2]) {
+    list.push(makePiece('floor_2x2', gx, Y0, -6, S, 'corridor'));
+    list.push(makePiece('floor_2x2', gx, Y0, -4, S, 'corridor'));
+    list.push(makePiece('floor_2x2', gx, Y0, 2, S, 'corridor'));
+    list.push(makePiece('floor_2x2', gx, Y0, 4, S, 'corridor'));
+  }
+
+  // North Corridor Bulkhead Wall (z = -3 for wings, z = -7 for central bay)
+  for (const gx of [-8, -6, -4, 4, 6, 8]) {
+    list.push(
+      makePiece(gx === -6 || gx === 6 ? 'wall_window' : 'wall_canted', gx, Y0, -3, S, 'corridor')
+    );
+    list.push(makePiece('beam_trim', gx, Y1 - 0.1, -3, S, 'corridor'));
+  }
+  // Central Airlock North Command Alcove (z = -7, x in [-2, 2])
+  list.push(makePiece('wall_canted', -2, Y0, -7, S, 'corridor'));
+  list.push(makePiece('wall_door', 0, Y0, -7, S, 'corridor'));
+  list.push(makePiece('wall_canted', 2, Y0, -7, S, 'corridor'));
+  for (const gx of [-2, 0, 2]) {
+    list.push(makePiece('beam_trim', gx, Y1 - 0.1, -7, S, 'corridor'));
+  }
+  // Alcove side bulkheads (x = -3 and x = +3 along z = -6, -4)
+  list.push(makePiece('wall_canted', -3, Y0, -6, E, 'corridor'));
+  list.push(makePiece('wall_flat', -3, Y0, -4, E, 'corridor'));
+  list.push(makePiece('wall_canted', 3, Y0, -6, W, 'corridor'));
+  list.push(makePiece('wall_flat', 3, Y0, -4, W, 'corridor'));
+
+  // South Cutaway Wall (low Half-Walls + open airlock portals so camera sees inside the corridor!)
+  for (const gx of [-8, -6, -4, 4, 6, 8]) {
+    list.push(makePiece('wall_half', gx, Y0, 1, N, 'corridor'));
+  }
+  // West & East End Airlock Bulkhead Doors (x = -9 and x = +9)
+  list.push(makePiece('wall_door', -9, Y0, -2, E, 'corridor'));
+  list.push(makePiece('wall_canted', -9, Y0, 0, E, 'corridor'));
+  list.push(makePiece('wall_door', 9, Y0, -2, W, 'corridor'));
+  list.push(makePiece('wall_canted', 9, Y0, 0, W, 'corridor'));
+
+  // Heavy Ribbed Structural Bulkhead Frames (repeating every 2m along the corridor — classic starship look!)
+  for (const cx of [-9, -7, -5, -3, 3, 5, 7, 9]) {
+    list.push(makePiece('corner_rib', cx, Y0, -3, S, 'corridor'));
+    list.push(makePiece('corner_rib', cx, Y0, 1, N, 'corridor'));
+  }
+  // Overhead transverse gantry beams spanning across the corridor at Y1!
+  for (const gx of [-8, -4, 4, 8]) {
+    list.push(makePiece('beam_trim', gx, Y1 - 0.1, 1, N, 'corridor'));
+  }
+  for (const cx of [-7, -3, 3, 7]) {
+    list.push(makePiece('beam_trim', cx, Y1 - 0.1, -2, E, 'corridor'));
+    list.push(makePiece('beam_trim', cx, Y1 - 0.1, 0, E, 'corridor'));
+  }
+
+  // Interior Angled Hull Buttress Struts reinforcing the corridor bulkheads
+  list.push(makePiece('strut_buttress', -7, Y0, -3, S, 'corridor'));
+  list.push(makePiece('strut_buttress', -3, Y0, -3, S, 'corridor'));
+  list.push(makePiece('strut_buttress', 3, Y0, -3, S, 'corridor'));
+  list.push(makePiece('strut_buttress', 7, Y0, -3, S, 'corridor'));
+
+  // Partial Ribbed Upper Hull Roof Canopy over West & North bays (cutaway on South for inspection!)
+  for (const gx of [-8, -6, -4]) {
+    list.push(makePiece('floor_2x2', gx, Y1, -2, S, 'corridor'));
+    list.push(makePiece('roof_angled', gx, Y1, -2, N, 'corridor'));
+  }
+  list.push(makePiece('wall_45', -9, Y1, -2, W, 'corridor'));
+  list.push(makePiece('wall_45', -3, Y1, -2, W, 'corridor'));
+
+  // Upper Command Catwalk Bridge over the central hub (z = -6, -4 at Y1) + Stairs climbing up!
+  for (const gx of [-2, 0, 2]) {
+    list.push(makePiece('floor_2x2', gx, Y1, -6, S, 'corridor'));
+    list.push(makePiece('floor_2x2', gx, Y1, -4, S, 'corridor'));
+    list.push(makePiece('wall_window', gx, Y1, -7, S, 'corridor'));
+    list.push(makePiece('roof_angled', gx, Y2, -6, N, 'corridor'));
+    list.push(makePiece('beam_trim', gx, Y2 - 0.08, -7, S, 'corridor'));
+  }
+  list.push(makePiece('wall_half', -2, Y1, -3, S, 'corridor'));
+  list.push(makePiece('wall_half', 0, Y1, -3, S, 'corridor'));
+  list.push(makePiece('wall_45', -3, Y2, -6, W, 'corridor'));
+  list.push(makePiece('wall_45', 3, Y2, -6, W, 'corridor'));
+  list.push(makePiece('corner_rib', -3, Y1, -7, S, 'corridor'));
+  list.push(makePiece('corner_rib', 3, Y1, -7, S, 'corridor'));
+  list.push(makePiece('corner_rib', -3, Y1, -5, E, 'corridor'));
+  list.push(makePiece('corner_rib', 3, Y1, -5, W, 'corridor'));
+
+  // Deck stairs ascending from central hub up to the bridge catwalk
+  list.push(makePiece('stairs', 2, Y0, 0, S, 'corridor'));
+
+  // Shipboard Terminals, Cargo Crates & Deck Guide Beacons
+  list.push(makePiece('prop_terminal', -2.0, Y0, -5.4, 2, 'corridor'));
+  list.push(makePiece('prop_terminal', 0.0, Y1, -5.8, 0, 'corridor'));
+  list.push(makePiece('prop_terminal', 6.0, Y0, -2.0, 0, 'corridor'));
+  list.push(makePiece('prop_crate', -7.2, Y0, -1.8, 0, 'corridor'));
+  list.push(makePiece('prop_crate', -6.0, Y0, -1.9, 1, 'corridor'));
+  list.push(makePiece('prop_crate', -7.1, Y0 + 0.78, -1.8, 2, 'corridor'));
+  list.push(makePiece('prop_crate', 7.2, Y0, -1.7, 3, 'industrial'));
+  list.push(makePiece('prop_beacon', -2.4, Y0, 4.2, 0, 'corridor'));
+  list.push(makePiece('prop_beacon', 2.4, Y0, 4.2, 0, 'corridor'));
+
+  return list;
+}
+
+/**
+ * Preset 5: Clean Starter Landing Pad (6x6 snapped deck + 4 corner beacons)
  * Ideal clean slate for testing custom Valheim-style snapping and 22.5 deg builds.
  */
 function buildEmptyPadPreset(): PlacedPieceData[] {
@@ -462,6 +737,10 @@ export function getPresetPieces(preset: PresetId): PlacedPieceData[] {
       return buildOutpostPreset();
     case 'cantina':
       return buildCantinaPreset();
+    case 'street':
+      return buildStreetPreset();
+    case 'corridor':
+      return buildCorridorPreset();
     case 'empty':
       return buildEmptyPadPreset();
   }
@@ -481,6 +760,16 @@ export function getPresetCamera(preset: PresetId): {
       return {
         position: [12.5, 9.8, 15.5],
         target: [0.0, 2.5, -1.0],
+      };
+    case 'street':
+      return {
+        position: [14.5, 11.2, 18.5],
+        target: [0.0, 2.8, -1.2],
+      };
+    case 'corridor':
+      return {
+        position: [12.0, 10.5, 14.5],
+        target: [0.0, 2.2, -1.5],
       };
     case 'empty':
       return {

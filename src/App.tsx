@@ -10,6 +10,7 @@ import {
   RotateCw,
 } from 'lucide-react';
 import {
+  PACK_CATALOG,
   PIECE_CATALOG,
   PIECE_SPEC_MAP,
   PackMode,
@@ -30,15 +31,11 @@ const CATEGORY_TABS: { id: CategoryFilter; label: string }[] = [
   { id: 'props', label: 'Props' },
 ];
 
-const PACK_OPTIONS: { id: PackMode; label: string }[] = [
-  { id: 'frontier', label: 'Frontier Sci-Fi' },
-  { id: 'coastal', label: 'Coastal Contemporary' },
-  { id: 'mixed', label: 'Mixed' },
-];
-
-const PRESET_OPTIONS: { id: PresetId; label: string }[] = [
-  { id: 'outpost', label: 'Outpost' },
-  { id: 'cantina', label: 'Cantina' },
+const PRESET_OPTIONS: { id: PresetId; label: string; suggestedPack?: PackMode }[] = [
+  { id: 'outpost', label: 'Outpost', suggestedPack: 'frontier' },
+  { id: 'cantina', label: 'Cantina', suggestedPack: 'coastal' },
+  { id: 'street', label: 'Town Block', suggestedPack: 'mixed' },
+  { id: 'corridor', label: 'Ship Deck', suggestedPack: 'corridor' },
   { id: 'empty', label: 'Empty Pad' },
 ];
 
@@ -114,6 +111,11 @@ export default function App() {
 
   const handlePresetChange = useCallback((nextPreset: PresetId) => {
     setPreset(nextPreset);
+    const meta = PRESET_OPTIONS.find((p) => p.id === nextPreset);
+    if (meta?.suggestedPack) {
+      setPackMode(meta.suggestedPack);
+      engineRef.current?.setPackMode(meta.suggestedPack);
+    }
     engineRef.current?.loadPreset(nextPreset, true);
   }, []);
 
@@ -121,7 +123,7 @@ export default function App() {
     setRotStep((prev) => (((prev + deltaSteps) % 16) + 16) % 16);
   }, []);
 
-  // Keyboard shortcuts: Q/E/R rotate 22.5 deg, 1-9 quick piece select, Esc orbit mode, [ / ] level, H toggle dock
+  // Keyboard shortcuts: Q/E/R rotate 22.5 deg, 0-9 quick piece select, Esc orbit mode, [ / ] level, H toggle dock
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
@@ -158,6 +160,11 @@ export default function App() {
     return PIECE_CATALOG.filter((p) => p.category === category);
   }, [category]);
 
+  const activePackMeta = useMemo(
+    () => PACK_CATALOG.find((p) => p.id === packMode) ?? PACK_CATALOG[0],
+    [packMode]
+  );
+
   const angleDegrees = (rotStep * 22.5).toFixed(rotStep % 2 === 0 ? 0 : 1);
   const selectedSpec = selectedPiece ? PIECE_SPEC_MAP[selectedPiece] : null;
 
@@ -170,14 +177,14 @@ export default function App() {
       {/* Dedicated isolated WebGL canvas mount */}
       <div ref={mountRef} className="w-full h-full cursor-crosshair" />
 
-      {/* Top-Left Minimal Brand & Scene Readout (Unboxed, Zero-Pill) */}
+      {/* Top-Left Minimal Brand & Scene Readout */}
       <header className="pointer-events-none fixed top-4 left-4 z-10 flex flex-col gap-0.5 rounded-lg bg-[#16212c]/92 px-3.5 py-2.5 border border-[#e6dcc8]/15 shadow-lg">
         <div className="flex items-baseline gap-2.5">
           <h1 className="text-base font-bold tracking-tight text-[#f6f1e7] whitespace-nowrap">
             2kSpace
           </h1>
           <span className="text-xs font-medium text-[#b5c4d1] whitespace-nowrap">
-            Modular Outpost Kit
+            {activePackMeta.label}
           </span>
         </div>
         <div className="flex items-center gap-2 text-[11px] text-[#9ab0c2] font-mono-num whitespace-nowrap">
@@ -189,31 +196,40 @@ export default function App() {
         </div>
       </header>
 
-      {/* Top-Right Instant Comparison HUD (Pack Switch, Hide Ribs & Trim, PS2 480p, Preset Selector) */}
+      {/* Top-Right Instant Comparison HUD (8 Packs + Mixed, Hide Ribs & Trim, PS2 480p, 5 Presets) */}
       <aside
         aria-label="Comparison controls"
-        className="pointer-events-auto fixed top-4 right-4 z-10 flex flex-col gap-2 rounded-lg bg-[#16212c]/94 p-2.5 border border-[#e6dcc8]/15 shadow-lg max-w-[calc(100vw-2rem)]"
+        className="pointer-events-auto fixed top-4 right-4 z-10 flex flex-col gap-2 rounded-lg bg-[#16212c]/94 p-2.5 border border-[#e6dcc8]/15 shadow-lg w-[348px] max-w-[calc(100vw-2rem)]"
       >
-        {/* Row 1: Pack Switch */}
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-[11px] font-medium text-[#9fb2c2] pl-1 whitespace-nowrap">
-            Pack
-          </span>
-          <div className="flex items-center gap-1 rounded-md bg-[#0e161f] p-0.5 border border-[#e6dcc8]/10">
-            {PACK_OPTIONS.map((opt) => {
+        {/* Row 1: Compact 3x3 Architectural Pack Switcher */}
+        <div className="flex flex-col gap-1">
+          <div className="flex items-center justify-between px-0.5">
+            <span className="text-[11px] font-medium text-[#9fb2c2]">Architectural Pack</span>
+            <span className="text-[11px] text-[#d9c9b2] truncate">{activePackMeta.label}</span>
+          </div>
+          <div className="grid grid-cols-3 gap-1 rounded-md bg-[#0e161f] p-1 border border-[#e6dcc8]/10">
+            {PACK_CATALOG.map((opt) => {
               const active = packMode === opt.id;
               return (
                 <button
                   key={opt.id}
                   type="button"
+                  title={opt.label}
                   onClick={() => setPackMode(opt.id)}
-                  className={`px-2.5 py-1 text-xs font-medium rounded transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`flex items-center gap-1.5 px-2 py-1 text-[11px] font-medium rounded transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     active
                       ? 'bg-[#d98a2e] text-[#111922] shadow-sm'
                       : 'text-[#c2cfd9] hover:text-[#f6f1e7] hover:bg-[#1e2c3a]'
                   }`}
                 >
-                  {opt.label}
+                  <span
+                    aria-hidden="true"
+                    className="inline-flex h-2.5 w-2.5 shrink-0 overflow-hidden rounded-[2px] border border-black/30"
+                  >
+                    <span className="w-1/2 h-full" style={{ backgroundColor: opt.swatchPrimary }} />
+                    <span className="w-1/2 h-full" style={{ backgroundColor: opt.swatchAccent }} />
+                  </span>
+                  <span className="truncate">{opt.shortLabel}</span>
                 </button>
               );
             })}
@@ -250,11 +266,9 @@ export default function App() {
         </div>
 
         {/* Row 3: Preset Selector */}
-        <div className="flex items-center justify-between gap-2 pt-0.5 border-t border-[#e6dcc8]/10">
-          <span className="text-[11px] font-medium text-[#9fb2c2] pl-1 whitespace-nowrap">
-            Preset
-          </span>
-          <div className="flex items-center gap-1 rounded-md bg-[#0e161f] p-0.5 border border-[#e6dcc8]/10">
+        <div className="flex flex-col gap-1 pt-1 border-t border-[#e6dcc8]/10">
+          <span className="text-[11px] font-medium text-[#9fb2c2] px-0.5">Scene Preset</span>
+          <div className="flex items-center gap-1 rounded-md bg-[#0e161f] p-0.5 border border-[#e6dcc8]/10 overflow-x-auto">
             {PRESET_OPTIONS.map((opt) => {
               const active = preset === opt.id;
               return (
@@ -262,7 +276,7 @@ export default function App() {
                   key={opt.id}
                   type="button"
                   onClick={() => handlePresetChange(opt.id)}
-                  className={`px-2.5 py-1 text-xs font-medium rounded transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`flex-1 px-2 py-1 text-[11px] font-medium rounded transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     active
                       ? 'bg-[#e6dfd1] text-[#141f29]'
                       : 'text-[#c2cfd9] hover:text-[#f6f1e7] hover:bg-[#1e2c3a]'
@@ -279,9 +293,8 @@ export default function App() {
       {/* Bottom Valheim-Style Collapsible Build Bar Dock */}
       <section
         aria-label="Modular build bar"
-        className="pointer-events-none fixed bottom-3 left-1/2 -translate-x-1/2 z-10 w-[min(1060px,96vw)] flex flex-col items-center"
+        className="pointer-events-none fixed bottom-3 left-1/2 -translate-x-1/2 z-10 w-[min(1120px,96vw)] flex flex-col items-center"
       >
-        {/* Collapse / Expand Handle */}
         <button
           type="button"
           onClick={() => setDockCollapsed((prev) => !prev)}
@@ -304,7 +317,6 @@ export default function App() {
           <div className="pointer-events-auto w-full rounded-xl bg-[#16212c]/95 border border-[#e6dcc8]/15 shadow-2xl px-3 py-2.5 flex flex-col gap-2">
             {/* Top Utility Row: Category Tabs + Inspect Mode + Rotation + Level */}
             <div className="flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b border-[#e6dcc8]/10">
-              {/* Category Filter Tabs */}
               <div className="flex items-center gap-1 overflow-x-auto">
                 {CATEGORY_TABS.map((tab) => {
                   const active = category === tab.id;
@@ -338,7 +350,6 @@ export default function App() {
                 </button>
               </div>
 
-              {/* Right Controls: 22.5 deg Rotation & Story Level Snap */}
               <div className="flex items-center gap-3 shrink-0">
                 {/* 16-Direction Rotation */}
                 <div className="flex items-center gap-1 rounded-md bg-[#0e161f] p-0.5 border border-[#e6dcc8]/10">
@@ -399,7 +410,7 @@ export default function App() {
                     type="button"
                     onClick={() => setSelectedPiece(spec.id)}
                     title={`${spec.name} (${spec.dimensionsLabel})`}
-                    className={`relative flex flex-col items-center justify-between gap-1 px-2 py-1.5 rounded-lg border min-w-[74px] transition-colors cursor-pointer shrink-0 ${
+                    className={`relative flex flex-col items-center justify-between gap-1 px-2 py-1.5 rounded-lg border min-w-[72px] transition-colors cursor-pointer shrink-0 ${
                       active
                         ? spec.isTrim
                           ? 'bg-[#d98a2e]/20 border-[#e8a44d] text-[#fff6e8]'
@@ -430,7 +441,7 @@ export default function App() {
               })}
             </div>
 
-            {/* Quiet Unboxed Footer Line: Active Piece Info & Controls Guide */}
+            {/* Quiet Unboxed Footer Line */}
             <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#95abbd]">
               <div className="flex items-center gap-2 whitespace-nowrap">
                 {selectedSpec ? (
@@ -456,7 +467,8 @@ export default function App() {
                   </>
                 ) : (
                   <span className="text-[#c5d3de]">
-                    Orbit mode{hoverInfo.hoveredPieceName ? ` · Hover: ${hoverInfo.hoveredPieceName}` : ''}
+                    Orbit mode
+                    {hoverInfo.hoveredPieceName ? ` · Hover: ${hoverInfo.hoveredPieceName}` : ''}
                   </span>
                 )}
               </div>

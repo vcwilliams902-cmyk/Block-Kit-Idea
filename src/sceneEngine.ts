@@ -527,6 +527,7 @@ export class SpaceBuilderEngine {
         });
       }
     }
+    this.rebuildGhostMesh();
   }
 
   public setHideRibsAndTrim(hide: boolean) {
@@ -578,7 +579,7 @@ export class SpaceBuilderEngine {
 
     const spec = PIECE_SPEC_MAP[this.selectedPieceId];
     const ghostMat = spec.isTrim ? this.lib.ghostTrim : this.lib.ghostValid;
-    const pack: EffectivePack = this.packMode === 'coastal' ? 'coastal' : 'frontier';
+    const pack: EffectivePack = this.packMode === 'mixed' ? 'frontier' : this.packMode;
     const g = buildPieceGroup(this.selectedPieceId, pack, this.lib.packs[pack], ghostMat);
     g.traverse((obj) => {
       if (obj instanceof THREE.Mesh) {
@@ -794,13 +795,11 @@ export class SpaceBuilderEngine {
     }
 
     const mixedPack: EffectivePack =
-      this.packMode === 'coastal'
-        ? 'coastal'
-        : this.packMode === 'frontier'
-          ? 'frontier'
-          : spec.category === 'walls' || spec.id === 'awning_louver'
-            ? 'coastal'
-            : 'frontier';
+      this.packMode !== 'mixed'
+        ? this.packMode
+        : spec.category === 'walls' || spec.id === 'awning_louver'
+          ? 'coastal'
+          : 'frontier';
 
     const data: PlacedPieceData = {
       uid: `u_${this.userUidSeq++}`,
@@ -981,10 +980,11 @@ export class SpaceBuilderEngine {
       }
     }
 
-    // Gentle landing pad beacon breath (warm PSO beacon rhythm)
+    // Gentle beacon / lantern breath across all 8 architectural packs
     const pulse = 0.72 + Math.sin(elapsed * 2.2) * 0.28;
-    this.lib.packs.frontier.beaconLens.emissiveIntensity = 0.7 + pulse * 0.55;
-    this.lib.packs.coastal.beaconLens.emissiveIntensity = 0.65 + pulse * 0.5;
+    for (const packMats of Object.values(this.lib.packs)) {
+      packMats.beaconLens.emissiveIntensity = 0.65 + pulse * 0.52;
+    }
 
     this.controls.update();
     this.renderer.render(this.scene, this.camera);
